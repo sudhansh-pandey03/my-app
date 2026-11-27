@@ -4,6 +4,8 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { ClerkProvider, Show, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs'
+import { QueryProvider } from "@/components/providers/query-provider";
+import { Toaster } from "@/components/ui/sonner"
 // import { ModeToggle } from "@/components/ui/mode-toggel";
 
 const ebGaramondHeading = EB_Garamond({subsets:['latin'],variable:'--font-heading'});
@@ -40,7 +42,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange
-          >    {children}
+          >    <QueryProvider>{children}
+            <Toaster richColors /></QueryProvider>
   
           </ThemeProvider>
     
