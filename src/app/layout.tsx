@@ -32,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
  
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", notoSans.variable, ebGaramondHeading.variable)}
     >
   
