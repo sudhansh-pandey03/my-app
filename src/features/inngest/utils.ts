@@ -68,13 +68,13 @@ export async function connectSandbox(sandboxId: string) {
 }
 
 
-export function lastAssistantTextMessageContent(result){
-  const lastAssistantTextMessageIndex = result.output.findLastIndex(
-      (message) => message.role === "assistant"
-  )
+/** Text of the most recent assistant message in an agent result, if any. */
+export function lastAssistantTextMessageContent(
+  result: AgentResult
+): string | undefined {
+  const message = result.output.findLast(
+    (message) => message.role === "assistant"
+  );
 
-  const message = result.output[lastAssistantTextMessageIndex] 
-
-
-  return message?.content ? typeof message.content === "string" ? message.content : message.content.map((c)=>c.text).join("") : undefined
+  return message ? textFromMessage(message) || undefined : undefined;
 }

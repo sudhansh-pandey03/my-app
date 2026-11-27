@@ -172,8 +172,7 @@ export const codeAgentFunction = inngest.createFunction(
               try {
                 const sanbox = await Sandbox.connect(sandboxId);
 
-                const contents:any = [];
-                console.log(contents)
+                const contents: { path: string; content: string }[] = [];
 
                 for (const file of files) {
                   const content = await sanbox.files.read(file);
