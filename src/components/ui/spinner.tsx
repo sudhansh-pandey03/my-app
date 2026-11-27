@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { RiLoaderLine } from "@remixicon/react"
+import { RiLoaderLine } from "react-icons/ri"
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
