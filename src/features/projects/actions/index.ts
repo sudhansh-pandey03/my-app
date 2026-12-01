@@ -110,3 +110,86 @@ export const getProjectById = async (id: string) => {
         }
     }
 }
+
+const MAX_PROJECT_NAME_LENGTH = 60;
+
+export const renameProject = async (id: string, name: string) => {
+    const user = await getCurrentUser();
+
+    if (!user) {
+        return {
+            error: "Unauthorized",
+        }
+    }
+
+    const trimmed = name.trim();
+    if (!trimmed) {
+        return {
+            error: "Project name can't be empty",
+        }
+    }
+    if (trimmed.length > MAX_PROJECT_NAME_LENGTH) {
+        return {
+            error: `Project name must be at most ${MAX_PROJECT_NAME_LENGTH} characters`,
+        }
+    }
+
+    try {
+        // updateMany scopes the write to the current user's projects.
+        const { count } = await prisma.project.updateMany({
+            where: {
+                id,
+                userId: user.id,
+            },
+            data: {
+                name: trimmed,
+            },
+        });
+
+        if (count === 0) {
+            return {
+                error: "Project not found",
+            }
+        }
+
+        return { id, name: trimmed };
+    } catch (error) {
+        console.error("❌ Error renaming project:", error);
+        return {
+            error: "Failed to rename project",
+        }
+    }
+}
+
+export const deleteProject = async (id: string) => {
+    const user = await getCurrentUser();
+
+    if (!user) {
+        return {
+            error: "Unauthorized",
+        }
+    }
+
+    try {
+        // Messages and fragments are removed by the schema's onDelete: Cascade.
+        const { count } = await prisma.project.deleteMany({
+            where: {
+                id,
+                userId: user.id,
+            },
+        });
+
+        if (count === 0) {
+            return {
+                error: "Project not found",
+            }
+        }
+
+        return { id };
+    } catch (error) {
+        console.error("❌ Error deleting project:", error);
+        return {
+            error: "Failed to delete project",
+        }
+    }
+}
