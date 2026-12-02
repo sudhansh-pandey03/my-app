@@ -34,7 +34,7 @@ export default function ProjectHeader({ projectId }: { projectId: string }) {
   const { setTheme, theme } = useTheme();
 
   return (
-    <header className="flex items-center justify-between border-b p-2">
+    <header className="flex h-12 shrink-0 items-center justify-between border-b px-2">
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -45,7 +45,7 @@ export default function ProjectHeader({ projectId }: { projectId: string }) {
             />
           }
         >
-          <Chai0Mark className="h-7 w-auto shrink-0" />
+          <Chai0Mark className="size-6" />
           <span className="text-sm font-medium capitalize">
             {isPending ? (
               <Spinner />
@@ -53,7 +53,7 @@ export default function ProjectHeader({ projectId }: { projectId: string }) {
               formatProjectName(project?.name || "Untitled Project")
             )}
           </span>
-          <ChevronDownIcon className="ml-2 size-4" />
+          <ChevronDownIcon className="ml-1 size-3.5 text-muted-foreground" />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent side="bottom" align="start">
