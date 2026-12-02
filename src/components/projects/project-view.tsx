@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Code, CrownIcon, EyeIcon } from "lucide-react";
+import { Code, CrownIcon, EyeIcon, MousePointerClick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ResizableHandle,
@@ -17,6 +17,21 @@ import FragmentWeb from "./fragment-web";
 import { FileExplorer } from "./file-explorer";
 
 type TabValue = "preview" | "code";
+
+/** Placeholder for the preview / code panes before a version is selected. */
+function EmptyPane({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 bg-sidebar/60 p-6 text-center">
+      <div className="flex size-10 items-center justify-center rounded-md border border-dashed border-border text-muted-foreground">
+        <MousePointerClick className="size-4" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="font-heading text-xl tracking-tight">{title}</p>
+        <p className="text-sm text-muted-foreground">{hint}</p>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Project workspace: chat on the left, live preview / code explorer of the
@@ -52,18 +67,18 @@ export function ProjectView({ projectId }: { projectId: string }) {
             value={tabState}
             onValueChange={(value) => setTabState(value as TabValue)}
           >
-            <div className="flex w-full items-center gap-x-2 border-b p-2">
-              <TabsList className="h-8 rounded-md border p-0">
+            <div className="flex h-12 w-full items-center gap-x-2 border-b px-2">
+              <TabsList className="h-8 rounded-md p-0.5">
                 <TabsTrigger
                   value="preview"
-                  className="flex items-center gap-x-2 rounded-md px-3"
+                  className="flex items-center gap-x-2 rounded-[5px] px-3"
                 >
                   <EyeIcon className="size-4" />
-                  <span>Demo</span>
+                  <span>Preview</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="code"
-                  className="flex items-center gap-x-2 rounded-md px-3"
+                  className="flex items-center gap-x-2 rounded-[5px] px-3"
                 >
                   <Code className="size-4" />
                   <span>Code</span>
@@ -74,10 +89,11 @@ export function ProjectView({ projectId }: { projectId: string }) {
                 <Button
                   size="sm"
                   variant="outline"
+                  className="rounded-md"
                   nativeButton={false}
                   render={<Link href="/" />}
                 >
-                  <CrownIcon className="mr-2 size-4" />
+                  <CrownIcon className="size-4 text-brand" />
                   Upgrade
                 </Button>
               </div>
@@ -90,9 +106,10 @@ export function ProjectView({ projectId }: { projectId: string }) {
               {activeFragment ? (
                 <FragmentWeb data={activeFragment} />
               ) : (
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                  Select a fragment to preview
-                </div>
+                <EmptyPane
+                  title="Nothing to preview yet"
+                  hint="Pick a version from the chat to see it running here."
+                />
               )}
             </TabsContent>
 
@@ -104,9 +121,10 @@ export function ProjectView({ projectId }: { projectId: string }) {
               Object.keys(activeFragment.files).length > 0 ? (
                 <FileExplorer files={activeFragment.files} />
               ) : (
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                  Select a fragment to view code
-                </div>
+                <EmptyPane
+                  title="No code to show yet"
+                  hint="Pick a version from the chat to browse its files."
+                />
               )}
             </TabsContent>
           </Tabs>

@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { RiDeleteBinLine, RiPencilLine } from "@remixicon/react";
 import { toast } from "sonner";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,12 +36,10 @@ type Project = { id: string; name: string };
 
 function ProjectCardSkeleton() {
   return (
-    <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/50 py-0 shadow-sm backdrop-blur-sm">
-      <Skeleton className="aspect-square w-full rounded-none" />
-      <CardHeader className="px-4 pb-4">
-        <Skeleton className="h-4 w-2/3" />
-      </CardHeader>
-    </Card>
+    <div className="flex flex-col gap-3">
+      <Skeleton className="aspect-[4/3] w-full rounded-lg" />
+      <Skeleton className="h-4 w-2/3" />
+    </div>
   );
 }
 
@@ -172,30 +169,35 @@ function DeleteProjectDialog({
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <div className="group relative">
-      <Link href={`/projects/${project.id}`} className="block">
-        <Card
+      <Link href={`/projects/${project.id}`} className="flex flex-col gap-3 outline-none">
+        <div
           className={cn(
-            "overflow-hidden rounded-2xl border-border/60 bg-card/50 py-0 shadow-sm backdrop-blur-sm",
-            "transition-colors group-hover:border-border group-hover:bg-card/80",
+            "relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted",
+            "transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground/30",
+            "group-hover:shadow-[0_14px_30px_-18px_color-mix(in_oklch,var(--foreground)_45%,transparent)]",
+            "group-focus-within:ring-2 group-focus-within:ring-ring/50",
           )}
         >
           <img
             src={getProjectThumbnailUrl(project.id)}
             alt=""
-            className="aspect-square w-full object-cover"
+            className="size-full object-cover opacity-90 saturate-[0.85] transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <CardHeader className="px-4 pb-4">
-            <CardTitle className="truncate capitalize">
-              {formatProjectName(project.name)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
+        </div>
+        <div className="flex items-baseline gap-2 px-0.5">
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="truncate text-sm font-medium capitalize">
+            {formatProjectName(project.name)}
+          </span>
+        </div>
       </Link>
 
       {/* Outside the Link so clicking these doesn't open the project. */}
@@ -207,18 +209,18 @@ function ProjectCard({ project }: { project: Project }) {
         )}
       >
         <Button
-          size="icon-sm"
-          variant="secondary"
-          className="shadow-sm backdrop-blur-sm"
+          size="icon-xs"
+          variant="outline"
+          className="rounded-md bg-background/90 dark:bg-background/90"
           aria-label={`Rename ${formatProjectName(project.name)}`}
           onClick={() => setRenameOpen(true)}
         >
           <RiPencilLine />
         </Button>
         <Button
-          size="icon-sm"
-          variant="secondary"
-          className="text-destructive shadow-sm backdrop-blur-sm hover:text-destructive"
+          size="icon-xs"
+          variant="outline"
+          className="rounded-md bg-background/90 text-destructive hover:text-destructive dark:bg-background/90"
           aria-label={`Delete ${formatProjectName(project.name)}`}
           onClick={() => setDeleteOpen(true)}
         >
@@ -253,17 +255,22 @@ export function ProjectGrid() {
 
   return (
     <section className="w-full">
-      <h2 className="mb-4 text-sm font-medium text-muted-foreground">
-        Your projects
-      </h2>
+      <div className="mb-6 flex items-baseline justify-between border-b border-border pb-3">
+        <h2 className="font-heading text-2xl tracking-tight">Your projects</h2>
+        {projects && (
+          <span className="label-mono tabular-nums">
+            {projects.length} {projects.length === 1 ? "project" : "projects"}
+          </span>
+        )}
+      </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
         {isLoading
           ? Array.from({ length: 4 }).map((_, index) => (
               <ProjectCardSkeleton key={index} />
             ))
-          : projects?.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+          : projects?.map((project, index) => (
+              <ProjectCard key={project.id} project={project} index={index} />
             ))}
       </div>
     </section>

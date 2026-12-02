@@ -1,7 +1,6 @@
 "use client";
 
 import { Response } from "@/components/ai-elements/response";
-import { Card } from "@/components/ui/card";
 import {
   parseFragmentFiles,
   type ProjectFragment,
@@ -36,9 +35,8 @@ function FragmentCard({
     <button
       type="button"
       className={cn(
-        "flex w-fit items-start gap-2 rounded-lg border bg-muted p-2 text-start transition-colors hover:bg-secondary",
-        isActiveFragment &&
-          "border-primary bg-primary text-primary-foreground hover:bg-primary"
+        "group/fragment flex w-full max-w-xs items-center gap-3 rounded-md border bg-card p-2.5 text-start transition-colors hover:border-foreground/30",
+        isActiveFragment && "border-brand/60 bg-brand/5 hover:border-brand/80"
       )}
       onClick={() =>
         onFragmentClick({
@@ -47,12 +45,21 @@ function FragmentCard({
         })
       }
     >
-      <Code2Icon className="mt-0.5 size-4" />
-      <div className="flex flex-1 flex-col">
+      <span
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground",
+          isActiveFragment && "bg-brand text-brand-foreground"
+        )}
+      >
+        <Code2Icon className="size-4" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
         <span className="line-clamp-1 text-sm font-medium">{fragment.title}</span>
-        <span className="text-sm">Preview</span>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {isActiveFragment ? "Showing in preview" : "Open preview"}
+        </span>
       </div>
-      <ChevronRightIcon className="mt-0.5 size-4" />
+      <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover/fragment:translate-x-0.5" />
     </button>
   );
 }
@@ -64,10 +71,10 @@ function FragmentCard({
  */
 function UserMessage({ content }: { content: string }) {
   return (
-    <div className="flex justify-end pb-4 pl-10 pr-2">
-      <Card className="max-w-[80%] break-words rounded-lg border-none bg-muted p-2 shadow-none">
+    <div className="flex justify-end pb-4 pl-10 pr-3">
+      <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-lg rounded-br-sm border border-border bg-secondary px-3 py-2 text-sm leading-relaxed">
         {content}
-      </Card>
+      </div>
     </div>
   );
 }
@@ -104,18 +111,19 @@ function AssistantMessage({
   return (
     <div
       className={cn(
-        "group flex flex-col px-2 pb-4",
-        type === MessageType.ERROR && "text-red-700 dark:text-red-500"
+        "group flex flex-col px-3 pb-5",
+        type === MessageType.ERROR && "text-destructive"
       )}
     >
-      <div className="mb-2 flex items-center gap-2 pl-2">
-        <Chai0Mark className="h-7 w-auto shrink-0" />
-        <span className="text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="mb-2 flex items-center gap-2">
+        <Chai0Mark className="size-6" />
+        <span className="text-sm font-medium">suddh0</span>
+        <span className="font-mono text-[11px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
           {format(new Date(createdAt), "HH:mm 'on' MMM dd, yyyy")}
         </span>
       </div>
 
-      <div className="flex flex-col gap-y-4 pl-8.5">
+      <div className="flex flex-col gap-y-4 pl-8 text-sm leading-relaxed">
         <Response>{content}</Response>
         {fragment && type === MessageType.RESULT && (
           <FragmentCard

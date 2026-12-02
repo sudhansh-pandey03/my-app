@@ -38,9 +38,9 @@ export default function FragmentWeb({ data }: { data: ProjectFragment }) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex items-center gap-x-2 border-b bg-sidebar p-2">
+      <div className="flex items-center gap-x-1.5 border-b bg-sidebar px-2 py-1.5">
         <Hint text="Refresh" side="bottom" align="start">
-          <Button size="sm" variant="outline" onClick={onRefresh}>
+          <Button size="icon-sm" variant="ghost" className="rounded-md" onClick={onRefresh}>
             <RefreshCcw />
           </Button>
         </Hint>
@@ -54,16 +54,18 @@ export default function FragmentWeb({ data }: { data: ProjectFragment }) {
             variant="outline"
             onClick={onCopy}
             disabled={!data.sandboxUrl || copied}
-            className="flex-1 justify-start text-start font-normal"
+            className="flex-1 justify-start rounded-md bg-background text-start font-mono text-xs font-normal text-muted-foreground disabled:opacity-100"
           >
-            <span className="truncate">{data.sandboxUrl}</span>
+            <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+            <span className="truncate">{copied ? "Copied to clipboard" : data.sandboxUrl}</span>
           </Button>
         </Hint>
 
         <Hint text="Open in new tab" side="bottom" align="start">
           <Button
-            size="sm"
-            variant="outline"
+            size="icon-sm"
+            variant="ghost"
+            className="rounded-md"
             onClick={() => {
               if (!data.sandboxUrl) return;
               window.open(data.sandboxUrl, "_blank");
@@ -75,7 +77,7 @@ export default function FragmentWeb({ data }: { data: ProjectFragment }) {
       </div>
       <iframe
         key={fragmentKey}
-        className="h-full w-full"
+        className="h-full w-full bg-white"
         sandbox="allow-scripts allow-same-origin"
         loading="lazy"
         src={data.sandboxUrl}
