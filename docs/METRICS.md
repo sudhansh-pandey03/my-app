@@ -14,7 +14,7 @@ Resume ke liye real numbers: kitne users, kitni generations, kitna time lagta ha
 
 ## Setup (ek baar)
 
-1. Migration chalao (production DB par): `npx prisma migrate deploy`
+1. Migration ab Vercel production build khud chalata hai (`scripts/migrate-on-vercel.mjs`). Vercel env mein `DIRECT_URL` daalo: Neon ka direct connection string (host mein `-pooler` nahi hota).
 2. Vercel → Project → Settings → Environment Variables mein add karo:
    `ADMIN_EMAILS=tumhara-email@gmail.com` (wahi email jisse Clerk mein login karte ho; multiple ho to comma se alag)
 3. Redeploy karo.
