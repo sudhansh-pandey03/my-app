@@ -24,7 +24,9 @@ export async function getUsageStats() {
   ] = await Promise.all([
     prisma.user.count(),
     // "Active" = has sent at least one prompt.
-    prisma.generation.groupBy({ by: ["userId"] }).then((rows) => rows.length),
+    prisma.$queryRaw<{ count: number }[]>`
+      SELECT COUNT(DISTINCT "userId")::int AS count FROM "Generation"
+    `.then((rows) => rows[0]?.count ?? 0),
     prisma.project.count(),
     prisma.generation.count(),
     prisma.generation.count({ where: { status: GenerationStatus.SUCCESS } }),

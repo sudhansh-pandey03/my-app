@@ -3,7 +3,7 @@
 import { getCurrentUser } from "@/features/auth/actions";
 import { inngest } from "@/features/inngest/client";
 import { prisma } from "@/lib/db";
-import { startGeneration } from "@/features/metrics/generation";
+import { finishGeneration, startGeneration } from "@/features/metrics/generation";
 import { MessageRole, MessageType } from "@/generated/prisma/client";
 
 /**
@@ -47,14 +47,20 @@ export const createMessage = async (value: string, projectId: string) => {
   // Metrics: save the start time of this generation (see features/metrics).
   const generationId = await startGeneration(user.id, projectId);
 
-  await inngest.send({
-    name: "code-agent/run",
-    data: {
-      value,
-      projectId,
-      generationId,
-    },
-  });
+  try {
+    await inngest.send({
+      name: "code-agent/run",
+      data: {
+        value,
+        projectId,
+        generationId,
+      },
+    });
+  } catch (error) {
+    // No job will run, so close the metrics row instead of leaving it RUNNING.
+    await finishGeneration(generationId, false);
+    throw error;
+  }
 
   return newMessage;
 };
