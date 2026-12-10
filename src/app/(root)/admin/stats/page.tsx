@@ -7,7 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
  * Admin-only usage stats: /admin/stats
  *
  * Only emails listed in the ADMIN_EMAILS env variable (comma-separated) can
- * open it. Everyone else gets a 404, so nobody even knows the page exists.
+ * see the stats. Signed-in non-admins see a short "Admins only" note with
+ * their own email, so a typo in ADMIN_EMAILS is easy to spot.
  */
 
 function isAdmin(email: string | null | undefined) {
@@ -25,8 +26,25 @@ function formatSeconds(ms: number | null) {
 export default async function AdminStatsPage() {
   const user = await getCurrentUser();
 
-  if (!isAdmin(user?.email)) {
+  if (!user) {
     notFound();
+  }
+
+  // Signed in but not an admin: say why, so a wrong ADMIN_EMAILS is easy to spot.
+  // Only the user's own email is shown, never the admin list.
+  if (!isAdmin(user.email)) {
+    const configured = (process.env.ADMIN_EMAILS ?? "").trim().length > 0;
+    return (
+      <main className="mx-auto max-w-xl px-6 py-24 text-center">
+        <h1 className="mb-4 text-2xl font-semibold">Admins only</h1>
+        <p className="text-muted-foreground">
+          You are signed in as <strong>{user.email ?? "(no email on this account)"}</strong>.{" "}
+          {configured
+            ? "This email is not in ADMIN_EMAILS."
+            : "ADMIN_EMAILS is not set on this deployment. Add it in Vercel and redeploy."}
+        </p>
+      </main>
+    );
   }
 
   const stats = await getUsageStats();
