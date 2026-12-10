@@ -55,8 +55,11 @@ export const createProject = async (value: string) => {
 
     } catch (error) {
         console.error("❌ Error creating project:", error);
+        // Show the real reason (e.g. a missing Inngest event key or a DB error)
+        // so a broken deployment is easy to debug from the toast.
+        const reason = error instanceof Error ? error.message : String(error);
         return {
-            error: "Failed to create project",
+            error: `Failed to create project: ${reason.slice(0, 300)}`,
         }
     }
 }
