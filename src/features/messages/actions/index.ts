@@ -3,6 +3,7 @@
 import { getCurrentUser } from "@/features/auth/actions";
 import { inngest } from "@/features/inngest/client";
 import { prisma } from "@/lib/db";
+import { startGeneration } from "@/features/metrics/generation";
 import { MessageRole, MessageType } from "@/generated/prisma/client";
 
 /**
@@ -43,11 +44,15 @@ export const createMessage = async (value: string, projectId: string) => {
     },
   });
 
+  // Metrics: save the start time of this generation (see features/metrics).
+  const generationId = await startGeneration(user.id, projectId);
+
   await inngest.send({
     name: "code-agent/run",
     data: {
       value,
       projectId,
+      generationId,
     },
   });
 
