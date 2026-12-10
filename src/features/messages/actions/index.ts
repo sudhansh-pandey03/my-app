@@ -58,7 +58,7 @@ export const createMessage = async (value: string, projectId: string) => {
     });
   } catch (error) {
     // No job will run, so close the metrics row instead of leaving it RUNNING.
-    await finishGeneration(generationId, false).catch((cleanupError) =>
+    if (generationId) await finishGeneration(generationId, false).catch((cleanupError) =>
       console.error("❌ Error closing generation metrics row:", cleanupError)
     );
     throw error;

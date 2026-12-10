@@ -119,10 +119,11 @@ export const codeAgentFunction = inngest.createFunction(
     id: "code-agent",
     triggers: { event: "code-agent/run" },
     // Metrics: if the job crashes and runs out of retries, count it as FAILED.
-    onFailure: async ({ event }) => {
+    // (event.data.event is the original "code-agent/run" event.)
+    onFailure: async ({ event, step }) => {
       const generationId = event.data.event.data?.generationId;
       if (generationId) {
-        await finishGeneration(generationId, false);
+        await step.run("record-generation-failure", () => finishGeneration(generationId, false));
       }
     },
   },
@@ -558,8 +559,11 @@ export const codeAgentFunction = inngest.createFunction(
     // Metrics: save end time, duration and success/failure of this generation.
     // Inside a step so the timestamp is saved once and not re-run on retries.
     if (event.data.generationId) {
+      // Metrics are best-effort: a failed write must not fail a finished generation.
       await step.run("record-generation-metrics", async () => {
-        await finishGeneration(event.data.generationId, !isError);
+        await finishGeneration(event.data.generationId, !isError).catch((error) =>
+          console.error("❌ Error recording generation metrics:", error)
+        );
       });
     }
 

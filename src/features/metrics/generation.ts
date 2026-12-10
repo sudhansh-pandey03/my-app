@@ -10,13 +10,22 @@ import { GenerationStatus } from "@/generated/prisma/enums";
  * then just counts and averages these rows.
  */
 
-/** Called from the server action, right before the Inngest event is sent. */
+/**
+ * Called from the server action, right before the Inngest event is sent.
+ * Best-effort: if saving the metrics row fails (e.g. the migration isn't
+ * applied yet), it returns undefined and the generation still runs.
+ */
 export async function startGeneration(userId: string, projectId: string) {
-  const generation = await prisma.generation.create({
-    data: { userId, projectId },
-    select: { id: true },
-  });
-  return generation.id;
+  try {
+    const generation = await prisma.generation.create({
+      data: { userId, projectId },
+      select: { id: true },
+    });
+    return generation.id;
+  } catch (error) {
+    console.error("❌ Error starting generation metrics:", error);
+    return undefined;
+  }
 }
 
 /**
