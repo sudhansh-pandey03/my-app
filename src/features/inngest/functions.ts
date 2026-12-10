@@ -6,6 +6,7 @@ import { MessageRole, MessageType } from "@/generated/prisma/enums";
 import { createAgent, createNetwork, createState, createTool, openai } from "@inngest/agent-kit"
 import { FRAGMENT_TITLE_PROMPT, PROMPT, RESPONSE_PROMPT } from "@/lib/prompt";
 import z from "zod"
+import { finishGeneration } from "@/features/metrics/generation";
 import { agentOutputText, captureTaskSummary, connectSandbox, lastAssistantTextMessageContent } from "./utils";
 
 export interface CodeAgentState {
@@ -114,7 +115,18 @@ export const processTask = inngest.createFunction(
 );
 
 export const codeAgentFunction = inngest.createFunction(
-  { id: "code-agent", triggers: { event: "code-agent/run" } },
+  {
+    id: "code-agent",
+    triggers: { event: "code-agent/run" },
+    // Metrics: if the job crashes and runs out of retries, count it as FAILED.
+    // (event.data.event is the original "code-agent/run" event.)
+    onFailure: async ({ event, step }) => {
+      const generationId = event.data.event.data?.generationId;
+      if (generationId) {
+        await step.run("record-generation-failure", () => finishGeneration(generationId, false));
+      }
+    },
+  },
   async ({ event, step }) => {
     const sandboxId = await step.run("get-sandbox-id", async () => {
       const sandbox = await Sandbox.create({
@@ -543,6 +555,17 @@ export const codeAgentFunction = inngest.createFunction(
         }
       })
     });
+
+    // Metrics: save end time, duration and success/failure of this generation.
+    // Inside a step so the timestamp is saved once and not re-run on retries.
+    if (event.data.generationId) {
+      // Metrics are best-effort: a failed write must not fail a finished generation.
+      await step.run("record-generation-metrics", async () => {
+        await finishGeneration(event.data.generationId, !isError).catch((error) =>
+          console.error("❌ Error recording generation metrics:", error)
+        );
+      });
+    }
 
     return {
       url: sandboxUrl, title: fragmentTitle, files, summary

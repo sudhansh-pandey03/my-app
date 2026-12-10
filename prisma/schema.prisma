@@ -23,7 +23,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  projects Project[]
+  projects    Project[]
+  generations Generation[]
 
   @@map("users")
 }
@@ -36,7 +37,8 @@ model Project {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  messages Message[]
+  messages    Message[]
+  generations Generation[]
 }
 
 enum MessageRole {
@@ -75,4 +77,30 @@ model Fragment {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum GenerationStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+// One row per AI generation (each prompt the user sends).
+// Used only for usage metrics: how many generations, how long they take,
+// and how many succeed.
+model Generation {
+  id     String           @id @default(cuid())
+  status GenerationStatus @default(RUNNING)
+
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  durationMs  Int?
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Optional + SetNull: deleting a project keeps its numbers in the stats.
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
 }
